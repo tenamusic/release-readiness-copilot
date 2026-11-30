@@ -1,24 +1,34 @@
-# Release Readiness Copilot — Forge manifest SKELETON (prepared 2026-11-25)
-# Not yet registered/deployed: `forge register` (run by the user under their
-# Atlassian account in Phase 1) will replace the app id placeholder.
-# Structure follows PLAN.md section 3: one rovo:agent + reusable rovo:action set.
+# Release Readiness Copilot — Forge manifest.
+# The app id below is written by `forge register`; keep it in sync with the registered app.
 
 modules:
   rovo:agent:
     - key: release-readiness-copilot
       name: Release Readiness Copilot
       description: >-
-        Assignable agent that checks whether a release is actually ready to
-        ship: open blockers, linked-work status, pull-request status and
-        release-notes coverage across Jira, Confluence and Bitbucket, then
-        posts a GO / GO-WITH-RISKS / NO-GO report with evidence to the issue.
+        Checks whether a release is ready to ship: open blockers, linked-work
+        and pull-request status, and release-notes coverage across Jira and
+        Confluence, then posts a GO / GO-WITH-RISKS / NO-GO report with evidence.
+      prompt: >-
+        You are the Release Readiness Copilot. When asked whether a release is
+        ready to ship, gather evidence with your actions before judging: use
+        getReleaseBlockers for open blocker/critical issues in the fixVersion,
+        getLinkedWorkStatus for linked and blocking issues,
+        getPullRequestStatus for unmerged or unreviewed pull requests, and
+        getReleaseNotesCoverage for done issues missing from the release
+        notes. Verdict rules: NO-GO if any blocker or critical issue is still
+        open; GO-WITH-RISKS if there are stale blockers, unreviewed pull
+        requests, or release-notes gaps; otherwise GO. If release notes are
+        missing, offer to draft them with draftReleaseNotes. Always finish by
+        posting the verdict and the evidence table with
+        postReadinessReport, and cite issue keys for every claim.
       actions:
-        - getReleaseBlockers
-        - getLinkedWorkStatus
-        - getPullRequestStatus
-        - getReleaseNotesCoverage
-        - draftReleaseNotes
-        - postReadinessReport
+        - get-release-blockers
+        - get-linked-work-status
+        - get-pull-request-status
+        - get-release-notes-coverage
+        - draft-release-notes
+        - post-readiness-report
       conversationStarters:
         - "Check whether this release is ready to ship and post the report."
 
@@ -59,7 +69,7 @@ modules:
       handler: index.run
 
 app:
-  id: ari:cloud:ecosystem::app/REPLACE-AFTER-FORGE-REGISTER
+  id: ari:cloud:ecosystem::app/d9ac9b03-bbf5-4775-b746-6d7fcbed1f18
   runtime:
     name: nodejs22.x
 
