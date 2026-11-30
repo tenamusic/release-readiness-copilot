@@ -1,0 +1,72 @@
+# Release Readiness Copilot — Forge manifest SKELETON (prepared 2026-11-25)
+# Not yet registered/deployed: `forge register` (run by the user under their
+# Atlassian account in Phase 1) will replace the app id placeholder.
+# Structure follows PLAN.md section 3: one rovo:agent + reusable rovo:action set.
+
+modules:
+  rovo:agent:
+    - key: release-readiness-copilot
+      name: Release Readiness Copilot
+      description: >-
+        Assignable agent that checks whether a release is actually ready to
+        ship: open blockers, linked-work status, pull-request status and
+        release-notes coverage across Jira, Confluence and Bitbucket, then
+        posts a GO / GO-WITH-RISKS / NO-GO report with evidence to the issue.
+      actions:
+        - getReleaseBlockers
+        - getLinkedWorkStatus
+        - getPullRequestStatus
+        - getReleaseNotesCoverage
+        - draftReleaseNotes
+        - postReadinessReport
+      conversationStarters:
+        - "Check whether this release is ready to ship and post the report."
+
+  action:
+    - key: get-release-blockers
+      name: getReleaseBlockers
+      description: Open blocker/critical issues in a fixVersion, incl. stale ones.
+      function: main
+      actionType: getReleaseBlockers
+    - key: get-linked-work-status
+      name: getLinkedWorkStatus
+      description: Status of linked issues and "is blocked by" chains across projects.
+      function: main
+      actionType: getLinkedWorkStatus
+    - key: get-pull-request-status
+      name: getPullRequestStatus
+      description: Linked Bitbucket PRs that are unmerged, unreviewed or failing builds.
+      function: main
+      actionType: getPullRequestStatus
+    - key: get-release-notes-coverage
+      name: getReleaseNotesCoverage
+      description: Done issues in a fixVersion missing from the Confluence release-notes page.
+      function: main
+      actionType: getReleaseNotesCoverage
+    - key: draft-release-notes
+      name: draftReleaseNotes
+      description: Draft formatted release notes on the Confluence page from done issues.
+      function: main
+      actionType: draftReleaseNotes
+    - key: post-readiness-report
+      name: postReadinessReport
+      description: Post the verdict + evidence table as a comment on the Jira issue.
+      function: main
+      actionType: postReadinessReport
+
+  function:
+    - key: main
+      handler: index.run
+
+app:
+  id: ari:cloud:ecosystem::app/REPLACE-AFTER-FORGE-REGISTER
+  runtime:
+    name: nodejs22.x
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:confluence-content.all
+    - write:confluence-content
+    # Bitbucket dev-status scope to be confirmed during Phase 1 first deploy.
